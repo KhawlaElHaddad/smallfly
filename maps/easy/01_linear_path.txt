@@ -1,8 +1,8 @@
 
 nb_drones: 5
 
-start_hub: START 0 0 
-end_hub: END 10 10 [zone=priority]
+start_hub: START 0 0 [max_drones=2]
+end_hub: END 0 0 [zone=priority]
 
 hub: A 1 1
 hub: B 2 2 [color=blue]

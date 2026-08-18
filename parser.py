@@ -114,11 +114,18 @@ class MapParser:
         if match is None:
             raise ParseError(line_no, f"malformed zone line: {line!r}")
         tags = self._read_tags(line_no, match.group("meta"), self.ZONE_TAGS)
+        role = ZoneRole(match.group("role"))
+        # The subject: max_drones "is ignored and is not a validation
+        # error" on the start and end zones, which have no limit. So the
+        # tag is dropped there before its value is ever checked - even a
+        # value that would be rejected on a normal hub.
+        if role is not ZoneRole.HUB:
+            tags.pop("max_drones", None)
         zone = Zone(
             name=match.group("name"),
             x=int(match.group("x")),
             y=int(match.group("y")),
-            role=ZoneRole(match.group("role")),
+            role=role,
             zone_type=self._read_zone_type(line_no, tags),
             color=tags.get("color"),
             max_drones=self._read_capacity(line_no, tags, "max_drones"),

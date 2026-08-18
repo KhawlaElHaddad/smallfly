@@ -181,6 +181,9 @@ class Network:
     def __init__(self, nb_drones: int) -> None:
         self.nb_drones = nb_drones
         self._zones: dict[str, Zone] = {}
+        # Two zones may not sit on the same point, so the position is
+        # tracked as it is registered rather than checked afterwards.
+        self._positions: dict[tuple[int, int], str] = {}
         self._connections: dict[frozenset[str], Connection] = {}
         self._start: Zone | None = None
         self._end: Zone | None = None
@@ -224,15 +227,23 @@ class Network:
         """Register a new zone.
 
         Raises:
-            ValueError: On a duplicate name or a second start/end zone.
+            ValueError: On a duplicate name, a position already taken, or
+                a second start/end zone.
         """
         if zone.name in self._zones:
             raise ValueError(f"duplicate zone name: {zone.name!r}")
+        taken = self._positions.get((zone.x, zone.y))
+        if taken is not None:
+            raise ValueError(
+                f"zone {zone.name!r} shares the position "
+                f"({zone.x}, {zone.y}) with {taken!r}"
+            )
         if zone.role is ZoneRole.START and self._start is not None:
             raise ValueError("more than one start_hub zone")
         if zone.role is ZoneRole.END and self._end is not None:
             raise ValueError("more than one end_hub zone")
         self._zones[zone.name] = zone
+        self._positions[(zone.x, zone.y)] = zone.name
         if zone.role is ZoneRole.START:
             self._start = zone
         elif zone.role is ZoneRole.END:
