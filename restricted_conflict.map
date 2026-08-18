@@ -1,0 +1,14 @@
+# Two drones both want the single restricted slot.
+# If take-off did not reserve the slot, both would depart
+# and one would be stuck on the connection with nowhere to land.
+nb_drones: 4
+start_hub: start 0 0
+hub: fork_a 1 1 [color=blue]
+hub: fork_b 1 -1 [color=blue]
+hub: narrow 2 0 [zone=restricted color=red]
+end_hub: goal 3 0
+connection: start-fork_a
+connection: start-fork_b
+connection: fork_a-narrow
+connection: fork_b-narrow
+connection: narrow-goal

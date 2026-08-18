@@ -1,0 +1,16 @@
+
+nb_drones: 5
+
+start_hub: START 0 0 
+end_hub: END 10 10 [zone=priority]
+
+hub: A 1 1
+hub: B 2 2 [color=blue]
+hub: C 3 3 [max_drones=2]
+hub: D 4 4 [zone=restricted]
+
+connection: START-A
+connection: A-B [max_link_capacity=2]
+connection: B-C
+connection: C-D
+connection: D-END
