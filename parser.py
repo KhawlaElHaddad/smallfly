@@ -26,14 +26,14 @@ class MapParser:
 
     NB_DRONES_RE = re.compile(r"nb_drones:\s*(?P<count>\d+)")
     ZONE_RE = re.compile(
-        rf"(?P<role>start_hub|end_hub|hub):\s"
-        rf"(?P<name>{NAME})\s"
-        rf"(?P<x>-?\d+)\s(?P<y>-?\d+)"
-        rf"(?:\s\[[^\s]+(?P<meta>[^\[\]]*)\])?"
+        rf"(?P<role>start_hub|end_hub|hub):\s+"
+        rf"(?P<name>{NAME})\s+"
+        rf"(?P<x>-?\d+)\s+(?P<y>-?\d+)"
+        rf"(?:\s*\[(?P<meta>[^\[\]]*)\])?"
     )
     CONNECTION_RE = re.compile(
-        rf"connection:\s(?P<first>{NAME})-(?P<second>{NAME})"
-        rf"(?:\s\[[^\s]+(?P<meta>[^\[\]]*)\])?"
+        rf"connection:\s+(?P<first>{NAME})-(?P<second>{NAME})"
+        rf"(?:\s*\[(?P<meta>[^\[\]]*)\])?"
     )
     TAG_RE = re.compile(r"(?P<key>[a-z_]+)=(?P<value>[^\s\[\]]+)")
 
@@ -79,6 +79,8 @@ class MapParser:
                 pending.append((line_no, line))
             elif line.startswith(self.ZONE_PREFIXES):
                 self._read_zone(network, line_no, line)
+            elif line.startswith("nb_drones:"):
+                raise ParseError(line_no, "nb_drones is defined twice")
             else:
                 raise ParseError(line_no, f"unknown line: {line!r}")
 
