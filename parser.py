@@ -63,11 +63,12 @@ class MapParser:
     def parse_lines(self, lines: Iterable[str]) -> Network:
         """Parse already loaded lines. Useful for unit tests.
 
-        Connections are kept aside and resolved in a second pass, so a
-        link can only point to a zone that was really declared.
+        Every line is handled where it stands, in one pass. The subject
+        requires connections to link *previously defined* zones, so a
+        connection naming a zone that appears later in the file is an
+        error, not something to resolve afterwards.
         """
         network: Network | None = None
-        pending: list[tuple[int, str]] = []
 
         for line_no, raw in enumerate(lines, start=1):
             line = self._strip(raw)
@@ -76,7 +77,7 @@ class MapParser:
             if network is None:
                 network = self._read_nb_drones(line_no, line)
             elif line.startswith("connection:"):
-                pending.append((line_no, line))
+                self._read_connection(network, line_no, line)
             elif line.startswith(self.ZONE_PREFIXES):
                 self._read_zone(network, line_no, line)
             elif line.startswith("nb_drones:"):
@@ -86,8 +87,6 @@ class MapParser:
 
         if network is None:
             raise ParseError(0, "missing the 'nb_drones:' line")
-        for line_no, line in pending:
-            self._read_connection(network, line_no, line)
         self._guard(0, network.validate)
         return network
 
